@@ -1,0 +1,17 @@
+# Node
+node_modules/
+.next/
+
+# Python
+.venv/
+venv/
+backend/venv/
+__pycache__/
+*.pyc
+
+# Env files
+.env
+
+# VS Code
+.vscode/
+backend/venv_310/

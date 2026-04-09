@@ -1,0 +1,68 @@
+┌───────┬───────────────────────────────────────────────────────────────┬───────────────────────────────────────────────┬──────────────────────┬──────────────────────────────────────────┐
+│ Index │ Email                                                         │ Password                                      │ Role                 │ Department                               │
+├───────┼───────────────────────────────────────────────────────────────┼───────────────────────────────────────────────┼──────────────────────┼──────────────────────────────────────────┤
+│ 0     │ police.head@crimelens.local                                   │  policeHead@123                               │ DEPARTMENT_HEAD      │ Police                                    │
+│ 1     │ police.staff1@crimelens.local                                 │ policeStaff1@123                              │ DEPARTMENT_STAFF     │ Police                                    │
+│ 2     │ police.staff2@crimelens.local                                 │ policeStaff2@123                             │ DEPARTMENT_STAFF     │ Police                                    │
+│ 3     │ police.staff3@crimelens.local                                 │ policeStaff3@123                              │ DEPARTMENT_STAFF     │ Police                                    │
+│ 4     │ traffic-police.head@crimelens.local                           │ trafficpoliceHead@123                         │ DEPARTMENT_HEAD      │ Traffic Police                             │
+│ 5     │ traffic-police.staff1@crimelens.local                         │ trafficpoliceStaff1@123                       │ DEPARTMENT_STAFF     │ Traffic Police                             │
+│ 6     │ traffic-police.staff2@crimelens.local                         │ trafficpoliceStaff2@123                       │ DEPARTMENT_STAFF     │ Traffic Police                             │
+│ 7     │ traffic-police.staff3@crimelens.local                         │ trafficpoliceStaff3@123                       │ DEPARTMENT_STAFF     │ Traffic Police                             │
+│ 8     │ fire-department.head@crimelens.local                          │ firedepartmentHead@123                        │ DEPARTMENT_HEAD      │ Fire Department                            │
+│ 9     │ fire-department.staff1@crimelens.local                        │ firedepartmentStaff1@123                      │ DEPARTMENT_STAFF     │ Fire Department                            │
+│ 10    │ fire-department.staff2@crimelens.local                        │ firedepartmentStaff2@123                      │ DEPARTMENT_STAFF     │ Fire Department                            │
+│ 11    │ fire-department.staff3@crimelens.local                        │ firedepartmentStaff3@123                      │ DEPARTMENT_STAFF     │ Fire Department                            │
+│ 12    │ medical-health-department.head@crimelens.local                │ medicalhealthdepartmentHead@123               │ DEPARTMENT_HEAD      │ Medical/Health Department                  │
+│ 13    │ medical-health-department.staff1@crimelens.local              │ medicalhealthdepartmentStaff1@123             │ DEPARTMENT_STAFF     │ Medical/Health Department                  │
+│ 14    │ medical-health-department.staff2@crimelens.local              │ medicalhealthdepartmentStaff2@123             │ DEPARTMENT_STAFF     │ Medical/Health Department                  │
+│ 15    │ medical-health-department.staff3@crimelens.local              │ medicalhealthdepartmentStaff3@123             │ DEPARTMENT_STAFF     │ Medical/Health Department                  │
+│ 16    │ disaster-management.head@crimelens.local                      │ disastermanagementHead@123                    │ DEPARTMENT_HEAD      │ Disaster Management                        │
+│ 17    │ disaster-management.staff1@crimelens.local                    │ disastermanagementStaff1@123                  │ DEPARTMENT_STAFF     │ Disaster Management                        │
+│ 18    │ disaster-management.staff2@crimelens.local                    │ disastermanagementStaff2@123                  │ DEPARTMENT_STAFF     │ Disaster Management                        │
+│ 19    │ disaster-management.staff3@crimelens.local                    │ disastermanagementStaff3@123                  │ DEPARTMENT_STAFF     │ Disaster Management                        │
+│ 20    │ municipal-corporation.head@crimelens.local                    │ municipalcorporationHead@123                  │ DEPARTMENT_HEAD      │ Municipal Corporation                       │
+│ 21    │ municipal-corporation.staff1@crimelens.local                  │ municipalcorporationStaff1@123                │ DEPARTMENT_STAFF     │ Municipal Corporation                       │
+│ 22    │ municipal-corporation.staff2@crimelens.local                  │ municipalcorporationStaff2@123                │ DEPARTMENT_STAFF     │ Municipal Corporation                       │
+│ 23    │ municipal-corporation.staff3@crimelens.local                  │ municipalcorporationStaff3@123                │ DEPARTMENT_STAFF     │ Municipal Corporation                       │
+│ 24    │ electricity-department.head@crimelens.local                   │ electricitydepartmentHead@123                 │ DEPARTMENT_HEAD      │ Electricity Department                      │
+│ 25    │ electricity-department.staff1@crimelens.local                 │ electricitydepartmentStaff1@123               │ DEPARTMENT_STAFF     │ Electricity Department                      │
+│ 26    │ electricity-department.staff2@crimelens.local                 │ electricitydepartmentStaff2@123               │ DEPARTMENT_STAFF     │ Electricity Department                      │
+│ 27    │ electricity-department.staff3@crimelens.local                 │ electricitydepartmentStaff3@123               │ DEPARTMENT_STAFF     │ Electricity Department                      │
+│ 28    │ water-supply-and-sewage.head@crimelens.local                  │ watersupplysewageHead@123                    │ DEPARTMENT_HEAD      │ Water Supply & Sewage                       │
+│ 29    │ water-supply-and-sewage.staff1@crimelens.local                │ watersupplysewageStaff1@123                  │ DEPARTMENT_STAFF     │ Water Supply & Sewage                       │
+│ 30    │ water-supply-and-sewage.staff2@crimelens.local                │ watersupplysewageStaff2@123                  │ DEPARTMENT_STAFF     │ Water Supply & Sewage                       │
+│ 31    │ water-supply-and-sewage.staff3@crimelens.local                │ watersupplysewageStaff3@123                  │ DEPARTMENT_STAFF     │ Water Supply & Sewage                       │
+│ 32    │ roads-and-public-works-pwd-.head@crimelens.local              │ roadspublicworkspwdHead@123                   │ DEPARTMENT_HEAD      │ Roads & Public Works (PWD)                  │
+│ 33    │ roads-and-public-works-pwd-.staff1@crimelens.local            │ roadspublicworkspwdStaff1@123                 │ DEPARTMENT_STAFF     │ Roads & Public Works (PWD)                  │
+│ 34    │ roads-and-public-works-pwd-.staff2@crimelens.local            │ roadspublicworkspwdStaff2@123                 │ DEPARTMENT_STAFF     │ Roads & Public Works (PWD)                  │
+│ 35    │ roads-and-public-works-pwd-.staff3@crimelens.local            │ roadspublicworkspwdStaff3@123                 │ DEPARTMENT_STAFF     │ Roads & Public Works (PWD)                  │
+│ 36    │ animal-control.head@crimelens.local                           │ animalcontrolHead@123                         │ DEPARTMENT_HEAD      │ Animal Control                              │
+│ 37    │ animal-control.staff1@crimelens.local                         │ animalcontrolStaff1@123                       │ DEPARTMENT_STAFF     │ Animal Control                              │
+│ 38    │ animal-control.staff2@crimelens.local                         │ animalcontrolStaff2@123                       │ DEPARTMENT_STAFF     │ Animal Control                              │
+│ 39    │ animal-control.staff3@crimelens.local                         │ animalcontrolStaff3@123                       │ DEPARTMENT_STAFF     │ Animal Control                              │
+│ 40    │ women-and-child-safety-cell.head@crimelens.local              │ womenchildsafetycellHead@123                  │ DEPARTMENT_HEAD      │ Women & Child Safety Cell                   │
+│ 41    │ women-and-child-safety-cell.staff1@crimelens.local            │ womenchildsafetycellStaff1@123                │ DEPARTMENT_STAFF     │ Women & Child Safety Cell                   │
+│ 42    │ women-and-child-safety-cell.staff2@crimelens.local            │ womenchildsafetycellStaff2@123                │ DEPARTMENT_STAFF     │ Women & Child Safety Cell                   │
+│ 43    │ women-and-child-safety-cell.staff3@crimelens.local            │ womenchildsafetycellStaff3@123                │ DEPARTMENT_STAFF     │ Women & Child Safety Cell                   │
+│ 44    │ cyber-crime-cell.head@crimelens.local                         │ cybercrimecellHead@123                        │ DEPARTMENT_HEAD      │ Cyber Crime Cell                             │
+│ 45    │ cyber-crime-cell.staff1@crimelens.local                       │ cybercrimecellStaff1@123                      │ DEPARTMENT_STAFF     │ Cyber Crime Cell                             │
+│ 46    │ cyber-crime-cell.staff2@crimelens.local                       │ cybercrimecellStaff2@123                      │ DEPARTMENT_STAFF     │ Cyber Crime Cell                             │
+│ 47    │ cyber-crime-cell.staff3@crimelens.local                       │ cybercrimecellStaff3@123                      │ DEPARTMENT_STAFF     │ Cyber Crime Cell                             │
+│ 48    │ environmental-and-pollution-control.head@crimelens.local      │ environmentalpollutioncontrolHead@123         │ DEPARTMENT_HEAD      │ Environmental & Pollution Control            │
+│ 49    │ environmental-and-pollution-control.staff1@crimelens.local    │ environmentalpollutioncontrolStaff1@123       │ DEPARTMENT_STAFF     │ Environmental & Pollution Control            │
+│ 50    │ environmental-and-pollution-control.staff2@crimelens.local    │ environmentalpollutioncontrolStaff2@123       │ DEPARTMENT_STAFF     │ Environmental & Pollution Control            │
+│ 51    │ environmental-and-pollution-control.staff3@crimelens.local    │ environmentalpollutioncontrolStaff3@123       │ DEPARTMENT_STAFF     │ Environmental & Pollution Control            │
+│ 52    │ local-administration-district-office.head@crimelens.local     │ localadministrationdistrictofficeHead@123     │ DEPARTMENT_HEAD      │ Local Administration / District Office       │
+│ 53    │ local-administration-district-office.staff1@crimelens.local   │ localadministrationdistrictofficeStaff1@123   │ DEPARTMENT_STAFF     │ Local Administration / District Office       │
+│ 54    │ local-administration-district-office.staff2@crimelens.local   │ localadministrationdistrictofficeStaff2@123   │ DEPARTMENT_STAFF     │ Local Administration / District Office       │
+│ 55    │ local-administration-district-office.staff3@crimelens.local   │ localadministrationdistrictofficeStaff3@123   │ DEPARTMENT_STAFF     │ Local Administration / District Office       │
+│ 56    │ emergency-response-control-room.head@crimelens.local          │ emergencyresponsecontrolroomHead@123          │ DEPARTMENT_HEAD      │ Emergency Response Control Room              │
+│ 57    │ emergency-response-control-room.staff1@crimelens.local        │ emergencyresponsecontrolroomStaff1@123        │ DEPARTMENT_STAFF     │ Emergency Response Control Room              │
+│ 58    │ emergency-response-control-room.staff2@crimelens.local        │ emergencyresponsecontrolroomStaff2@123        │ DEPARTMENT_STAFF     │ Emergency Response Control Room              │
+│ 59    │ emergency-response-control-room.staff3@crimelens.local        │ emergencyresponsecontrolroomStaff3@123        │ DEPARTMENT_STAFF     │ Emergency Response Control Room              │
+│ 60    │ other.head@crimelens.local                                    │ otherHead@123                                 │ DEPARTMENT_HEAD      │ Other                                     │
+│ 61    │ other.staff1@crimelens.local                                  │ otherStaff1@123                               │ DEPARTMENT_STAFF     │ Other                                     │
+│ 62    │ other.staff2@crimelens.local                                  │ otherStaff2@123                               │ DEPARTMENT_STAFF     │ Other                                     │
+│ 63    │ other.staff3@crimelens.local                                  │ otherStaff3@123                               │ DEPARTMENT_STAFF     │ Other                                     │
+└───────┴───────────────────────────────────────────────────────────────┴───────────────────────────────────────────────┴──────────────────────┴──────────────────────────────────────────┘

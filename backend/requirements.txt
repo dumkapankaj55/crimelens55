@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+requests
+python-dotenv
+sentence-transformers
+qdrant-client
+pydantic
+langchain
+langchain-ollama
+langchain-google-genai
+langgraph
+google-generativeai
