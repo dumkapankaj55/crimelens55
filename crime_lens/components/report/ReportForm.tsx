@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { LocationInput } from "./LocationInput";
 import { useSession } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
@@ -31,9 +31,12 @@ export function ReportForm({ onComplete }: ReportFormProps) {
     location: "",
     description: "",
     title: "",
+    department: "",
   });
   const [image, setImage] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisMessage, setAnalysisMessage] = useState<string | null>(null);
+  const [isManualEntryMode, setIsManualEntryMode] = useState(false);
   const [coordinates, setCoordinates] = useState<{
     latitude: number | null;
     longitude: number | null;
@@ -46,6 +49,19 @@ export function ReportForm({ onComplete }: ReportFormProps) {
   const [reporterName, setReporterName] = useState<string>("");
   const [reporterPhone, setReporterPhone] = useState<string>("");
   const [explicitAnonFromQuery, setExplicitAnonFromQuery] = useState<boolean>(false);
+  const titleInputRef = useRef<HTMLInputElement | null>(null);
+
+  const hasMeaningfulGeneratedText = (value: unknown, ignoredValues: string[] = []) => {
+    if (typeof value !== "string") return false;
+
+    const trimmedValue = value.trim();
+    return Boolean(
+      trimmedValue &&
+      !ignoredValues.some(
+        (ignoredValue) => trimmedValue.toLowerCase() === ignoredValue.toLowerCase()
+      )
+    );
+  };
 
   // 1) Read anonymous preference from URL parameter on initial load
   useEffect(() => {
@@ -74,18 +90,49 @@ export function ReportForm({ onComplete }: ReportFormProps) {
     }
   }, [status, isAnonymous, session]);
 
+  // Compress/resize image to avoid exceeding Next.js 4.5MB body limit
+  const compressImage = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const objectUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        const MAX_DIMENSION = 1024;
+        let { width, height } = img;
+        if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+          if (width > height) {
+            height = Math.round((height * MAX_DIMENSION) / width);
+            width = MAX_DIMENSION;
+          } else {
+            width = Math.round((width * MAX_DIMENSION) / height);
+            height = MAX_DIMENSION;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) { reject(new Error("Canvas not supported")); return; }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
+      };
+      img.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("Failed to load image")); };
+      img.src = objectUrl;
+    });
+  };
+
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setIsAnalyzing(true);
+    setAnalysisMessage(null);
 
     try {
-      const base64 = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.readAsDataURL(file);
-      });
+      // Compress image before sending to avoid body size limit errors
+      const base64 = await compressImage(file);
+
+      setImage(base64);
 
       const response = await fetch("/api/analyze-image", {
         method: "POST",
@@ -93,21 +140,71 @@ export function ReportForm({ onComplete }: ReportFormProps) {
         body: JSON.stringify({ image: base64 }),
       });
 
+      if (!response.ok && response.status !== 200) {
+        throw new Error(`API error: ${response.status} ${response.statusText}`);
+      }
       const data = await response.json();
+      const nextTitle = typeof data.title === "string" ? data.title.trim() : "";
+      const nextDescription =
+        typeof data.description === "string" ? data.description.trim() : "";
+      const nextReportType =
+        typeof data.reportType === "string" ? (data.reportType as SpecificType) : "";
+      const nextDepartment = typeof data.department === "string" ? data.department.trim() : "";
 
-      if (data.title && data.description && data.reportType) {
-        setFormData((prev) => ({
-          ...prev,
-          title: data.title,
-          description: data.description,
-          specificType: data.reportType as SpecificType,
-        }));
-        setImage(base64 as string);
+      const canUseTitle = data.hasGeneratedTitle ?? hasMeaningfulGeneratedText(nextTitle);
+      const canUseDescription =
+        data.hasGeneratedDescription ??
+        hasMeaningfulGeneratedText(nextDescription, [
+          "unable to analyze image at this time. please enter the details manually.",
+        ]);
+      const canUseReportType =
+        data.hasGeneratedReportType ?? Boolean(nextReportType && nextReportType !== "Other" && nextReportType !== "");
+      const canUseDepartment =
+        data.hasGeneratedDepartment ??
+        hasMeaningfulGeneratedText(nextDepartment, ["other"]);
+      
+      const hasAnyGeneratedValue =
+        canUseTitle || canUseDescription || canUseReportType || canUseDepartment;
+
+      setFormData((prev) => ({
+        ...prev,
+        title: canUseTitle ? nextTitle : prev.title,
+        description: canUseDescription ? nextDescription : prev.description,
+        specificType: canUseReportType ? nextReportType : prev.specificType,
+        department: canUseDepartment ? nextDepartment : prev.department,
+      }));
+
+      // If we used a fallback (either server said so, or we got a warning, or nothing was generated)
+      const isFallback = Boolean(data.manualFallback || data.warning || !hasAnyGeneratedValue);
+      setIsManualEntryMode(isFallback);
+
+      if (data.warning) {
+        setAnalysisMessage(data.warning);
+      } else if (!hasAnyGeneratedValue) {
+        setAnalysisMessage("AI was unable to clearly identify the issue. Please fill the details manually.");
+      } else if (data.debug?.model?.includes('1.5')) {
+        // Subtle hint that we used a fallback model but it worked
+        console.log("Using fallback model: 1.5-flash");
+        setAnalysisMessage(null);
+      } else {
+        setAnalysisMessage(null);
+      }
+
+      if (isFallback) {
+        window.requestAnimationFrame(() => {
+          titleInputRef.current?.focus();
+        });
       }
     } catch (error) {
       console.error("Error analyzing image:", error);
+      setIsManualEntryMode(true);
+      setAnalysisMessage("Image analysis is temporarily unavailable. Please enter the details manually.");
+      window.requestAnimationFrame(() => {
+        titleInputRef.current?.focus();
+      });
     } finally {
       setIsAnalyzing(false);
+      e.target.value = "";
     }
   };
 
@@ -146,7 +243,8 @@ export function ReportForm({ onComplete }: ReportFormProps) {
         image: image,
         status: "PENDING",
         isAnonymous: isAnonymous,
-        // Always include reporterId when authenticated so user can see anonymous reports in history
+        department: formData.department,
+        // Always include reporterId when authenticated
         reporterId: status === 'authenticated' ? (session?.user as any)?.id : undefined,
         // When identified and authenticated, include reporter details
         ...(isAnonymous
@@ -326,7 +424,7 @@ export function ReportForm({ onComplete }: ReportFormProps) {
                    cursor-pointer text-center"
         >
           {image ? (
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div className="w-full h-48 relative rounded-lg overflow-hidden">
                 <img
                   src={image}
@@ -334,7 +432,29 @@ export function ReportForm({ onComplete }: ReportFormProps) {
                   className="w-full h-full object-contain"
                 />
               </div>
-              <p className="text-sm text-muted-foreground">Click to change image</p>
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">Click to change image</p>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setImage(null);
+                    setAnalysisMessage(null);
+                    setIsManualEntryMode(false);
+                    setFormData((prev) => ({
+                      ...prev,
+                      title: "",
+                      description: "",
+                      specificType: "",
+                      department: "",
+                    }));
+                  }}
+                  className="text-xs text-red-400 hover:text-red-500 font-medium px-2 py-1 rounded border border-red-400/30 hover:border-red-400/60 transition-colors"
+                >
+                  ✕ Remove
+                </button>
+              </div>
             </div>
           ) : (
             <div className="space-y-4">
@@ -353,6 +473,9 @@ export function ReportForm({ onComplete }: ReportFormProps) {
               </svg>
               <p className="text-sm text-muted-foreground">
                 Drop an image here or click to upload
+              </p>
+              <p className="text-xs text-muted-foreground/60">
+                AI will try to suggest the title, type, and description. If it is unavailable, you can still complete the form manually.
               </p>
             </div>
           )}
@@ -387,6 +510,14 @@ export function ReportForm({ onComplete }: ReportFormProps) {
           </div>
         )}
       </div>
+      {analysisMessage && (
+        <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3" aria-live="polite">
+          <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <p className="text-sm text-amber-400">{analysisMessage}</p>
+        </div>
+      )}
 
       {/* Specific Report Type */}
       <div>
@@ -432,6 +563,7 @@ export function ReportForm({ onComplete }: ReportFormProps) {
           Report Title
         </label>
         <input
+          ref={titleInputRef}
           type="text"
           value={formData.title}
           onChange={(e) =>
@@ -440,6 +572,11 @@ export function ReportForm({ onComplete }: ReportFormProps) {
           className="w-full rounded-xl bg-background border border-border px-4 py-3.5
                    text-foreground transition-colors duration-200
                    focus:outline-none focus:ring-2 focus:ring-primary/30"
+          placeholder={
+            isManualEntryMode
+              ? "Example: Pothole causing traffic hazard"
+              : "Enter a short report title"
+          }
           required
         />
       </div>
@@ -458,6 +595,11 @@ export function ReportForm({ onComplete }: ReportFormProps) {
           className="w-full rounded-xl bg-background border border-border px-4 py-3.5
                    text-foreground transition-colors duration-200
                    focus:outline-none focus:ring-2 focus:ring-primary/30"
+          placeholder={
+            isManualEntryMode
+              ? "Describe what happened, where it happened, and any immediate risk."
+              : "Enter a clear description of the incident"
+          }
           required
         />
       </div>

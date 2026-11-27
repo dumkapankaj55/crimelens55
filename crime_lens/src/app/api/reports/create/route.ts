@@ -22,6 +22,7 @@ export async function POST(request: Request) {
       reporterPhone,
       reporterId,
       department,
+      departmentName,
     } = await request.json();
 
     console.log("DEBUG - Create report - reporterId:", reporterId);
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
 
     // Use provided department from image analysis, or infer if not provided
     const inferredDepartmentName = inferDepartmentName(specificType || title || description);
-    let finalDepartmentName = department || inferredDepartmentName;
+    let finalDepartmentName = department || departmentName || inferredDepartmentName;
 
     // Double-check for road damage keywords to ensure PWD assignment
     const roadDamageKeywords = ['pothole', 'road damage', 'broken road', 'cracked road', 'damaged road', 'asphalt', 'pavement', 'sunken', 'uneven', 'eroded'];
