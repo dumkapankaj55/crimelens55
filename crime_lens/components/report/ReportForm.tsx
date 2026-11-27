@@ -157,8 +157,9 @@ export function ReportForm({ onComplete }: ReportFormProps) {
         hasMeaningfulGeneratedText(nextDescription, [
           "unable to analyze image at this time. please enter the details manually.",
         ]);
-      const canUseReportType =
-        data.hasGeneratedReportType ?? Boolean(nextReportType && nextReportType !== "Other" && nextReportType !== "");
+       const canUseReportType =
+  data.hasGeneratedReportType ??
+  Boolean(nextReportType && nextReportType !== "Other");
       const canUseDepartment =
         data.hasGeneratedDepartment ??
         hasMeaningfulGeneratedText(nextDepartment, ["other"]);
